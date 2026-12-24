@@ -3492,6 +3492,8 @@ kbd {
 
 .clutch-status__temp {
   flex-basis: auto;
+  justify-content: space-between;
+  gap: 6px;
   margin-top: 0;
   font-size: 8.5px;
 }
@@ -4148,10 +4150,8 @@ kbd {
                 <span class="clutch-status__label">离合</span>
                 <strong id="clutchState">已踩到底</strong>
               </div>
-              <div class="clutch-status__dots" id="clutchDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
               <div class="clutch-status__temp" title="长时间半联动会加热离合片，烧红就失败">
-                <span>离合温度</span>
-                <div class="clutch-status__heat" aria-hidden="true"><i id="clutchHeatBar"></i></div>
+                <span>温度</span>
                 <b id="clutchHeatLabel">冷</b>
               </div>
             </div>
@@ -4178,37 +4178,16 @@ kbd {
 
     <section class="pedal-dock" id="pedalDock" aria-label="压感踏板控制台">
       <div class="pedal-bay3 pedal-bay3--clutch" data-pedal="clutch">
-        <div class="pedal-bay3__head">
-          <div class="pedal-bay3__title">
-            <h2>离合器</h2>
-            <span class="pedal-bay3__keys"><kbd>A</kbd>踩 <kbd>D</kbd>抬</span>
-          </div>
-          <div class="pedal-read"><strong id="clutchVal">100</strong><span>%</span></div>
-        </div>
         <div class="pedal-bay3__surface" id="clutchPad" role="slider" tabindex="0" aria-label="离合踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
         </div>
       </div>
 
       <div class="pedal-bay3 pedal-bay3--brake" data-pedal="brake">
-        <div class="pedal-bay3__head">
-          <div class="pedal-bay3__title">
-            <h2>刹车</h2>
-            <span class="pedal-bay3__keys"><kbd>↓</kbd>按住</span>
-          </div>
-          <div class="pedal-read"><strong id="brakeValSide">00</strong><span>%</span></div>
-        </div>
         <div class="pedal-bay3__surface" id="brakePad" role="slider" tabindex="0" aria-label="刹车踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         </div>
       </div>
 
       <div class="pedal-bay3 pedal-bay3--throttle" data-pedal="throttle">
-        <div class="pedal-bay3__head">
-          <div class="pedal-bay3__title">
-            <h2>油门</h2>
-            <span class="pedal-bay3__keys"><kbd>↑</kbd>按住</span>
-          </div>
-          <div class="pedal-read"><strong id="throttleValSide">00</strong><span>%</span></div>
-        </div>
         <div class="pedal-bay3__surface" id="throttlePad" role="slider" tabindex="0" aria-label="油门踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         </div>
       </div>
@@ -9475,12 +9454,8 @@ void main() {
     rpmVal: $('#rpmVal'),
     speedVal: $('#speedVal'),
     speedBar: $('#speedBar'),
-    throttleVal: $('#throttleVal'),
-    brakeVal: $('#brakeVal'),
     clutchStatus: $('#clutchStatus'),
     clutchState: $('#clutchState'),
-    clutchDots: $$('#clutchDots i'),
-    clutchHeatBar: $('#clutchHeatBar'),
     clutchHeatLabel: $('#clutchHeatLabel'),
     flavour: $('#flavour'),
 
@@ -9488,9 +9463,6 @@ void main() {
     coachText: $('#coachText'),
 
     pedalDock: $('#pedalDock'),
-    clutchVal: $('#clutchVal'),
-    brakeValSide: $('#brakeValSide'),
-    throttleValSide: $('#throttleValSide'),
     clutchPad: $('#clutchPad'),
     brakePad: $('#brakePad'),
     throttlePad: $('#throttlePad'),
@@ -9549,7 +9521,6 @@ void main() {
     coachKey: '',
     coachMood: '',
     lastArcAngle: -1,
-    lastDots: -1,
     lastHeatKey: '',
     lastClutchLabel: '',
     lastAriaClutch: -1,
@@ -9573,7 +9544,6 @@ void main() {
     brake: '',
     throttleBarWidth: -1,
     speedBarWidth: -1,
-    heatBarWidth: -1,
     driving: null
   };
 
@@ -9961,7 +9931,6 @@ void main() {
     state.gamepadActive = false;
     state.padClutchEngaged = false;
     state.lastArcAngle = -1;
-    state.lastDots = -1;
     state.lastHeatKey = '';
     state.lastClutchLabel = '';
     state.lastAriaClutch = -1;
@@ -9982,7 +9951,6 @@ void main() {
     viewCache.brake = '';
     viewCache.throttleBarWidth = -1;
     viewCache.speedBarWidth = -1;
-    viewCache.heatBarWidth = -1;
     viewCache.driving = null;
     ui.app.classList.remove('is-driving');
     state.lastHeatKey = '';
@@ -10486,33 +10454,10 @@ void main() {
     }
     const heatRatioRaw = sim.heatKJ / Math.max(1e-9, cfg.clutchBurnKJ);
     const heat = heatInfo(heatRatioRaw, !!sim.burned);
-    const heatPct = Math.round(clamp(heat.ratio, 0, 1) * 1000) / 10;
-    if (viewCache.heatBarWidth !== heatPct) {
-      viewCache.heatBarWidth = heatPct;
-      ui.clutchHeatBar.style.width = `${heatPct}%`;
-    }
     if (state.lastHeatKey !== heat.key) {
       state.lastHeatKey = heat.key;
       ui.clutchStatus.dataset.heat = heat.key;
       setText(ui.clutchHeatLabel, heat.label);
-    }
-
-    const ct = pad(clutchPct, 3);
-    if (viewCache.clutch !== ct) {
-      viewCache.clutch = ct;
-      setText(ui.clutchVal, ct);
-    }
-    const tt = pad(throttlePct, 2);
-    if (viewCache.throttle !== tt) {
-      viewCache.throttle = tt;
-      setText(ui.throttleVal, tt);
-      setText(ui.throttleValSide, pad(throttlePct, 3));
-    }
-    const bt = pad(brakePct, 2);
-    if (viewCache.brake !== bt) {
-      viewCache.brake = bt;
-      setText(ui.brakeVal, bt);
-      setText(ui.brakeValSide, pad(brakePct, 3));
     }
 
     // RPM + tach
@@ -10593,35 +10538,28 @@ void main() {
     // Clutch state display (only actual slip, never the hidden band)
     let clutchStateKey = 'disengaged';
     let clutchLabel = '已踩到底';
-    let dots = 0;
     if (sim.burned) {
-      clutchStateKey = 'danger'; clutchLabel = '烧毁了'; dots = 0;
+      clutchStateKey = 'danger'; clutchLabel = '烧毁了';
     } else if (sim.stalled) {
-      clutchStateKey = 'danger'; clutchLabel = '熄火了'; dots = 0;
+      clutchStateKey = 'danger'; clutchLabel = '熄火了';
     } else if (sim.finished && sim.success) {
-      clutchStateKey = 'engaged'; clutchLabel = '已完全结合'; dots = 5;
+      clutchStateKey = 'engaged'; clutchLabel = '已完全结合';
     } else if (effClutch > 0.992) {
-      clutchStateKey = 'disengaged'; clutchLabel = '已踩到底'; dots = 0;
+      clutchStateKey = 'disengaged'; clutchLabel = '已踩到底';
     } else if (sim.clutchState === 'engaged') {
-      clutchStateKey = 'engaged'; clutchLabel = '已经咬合'; dots = 5;
+      clutchStateKey = 'engaged'; clutchLabel = '已经咬合';
     } else if (sim.clutchState === 'slipping') {
       clutchStateKey = 'slipping'; clutchLabel = '半联动中';
-      const load = Math.abs(sim.transmittedTorque) / cfg.peakTorque;
-      dots = clamp(Math.round(load * 4) + 1, 1, 4);
       if (heat.key === 'critical') clutchStateKey = 'danger';
     } else if (sim.started && kmh > 0.6) {
-      clutchStateKey = 'disengaged'; clutchLabel = '动力分离'; dots = 0;
+      clutchStateKey = 'disengaged'; clutchLabel = '动力分离';
     } else if (sim.started) {
-      clutchStateKey = 'disengaged'; clutchLabel = '尚未咬合'; dots = 0;
+      clutchStateKey = 'disengaged'; clutchLabel = '尚未咬合';
     }
     if (state.lastClutchLabel !== clutchLabel + clutchStateKey) {
       state.lastClutchLabel = clutchLabel + clutchStateKey;
       ui.clutchStatus.dataset.state = clutchStateKey;
       setText(ui.clutchState, clutchLabel);
-    }
-    if (state.lastDots !== dots) {
-      state.lastDots = dots;
-      ui.clutchDots.forEach((dot, i) => dot.classList.toggle('is-on', i < dots));
     }
     setSliderAria(ui.clutchPad, effClutch, `${clutchPct}%，${clutchLabel}`, 'lastAriaClutch');
     setSliderAria(ui.throttlePad, throttle, `${throttlePct}% 踩下，松手自动回弹`, 'lastAriaThrottle');
