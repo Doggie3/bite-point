@@ -4026,6 +4026,123 @@ kbd {
   }
 }
 
+/* Pedal affordance: the whole bay is the button. A soft accent frame marks the
+   hit area, a small pointer icon invites the tap, and hover / keyboard / touch
+   states light the frame up. No labels or numbers are added back. */
+
+.pedal-bay3__surface {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease;
+}
+
+.pedal-bay3__surface::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--pedal-accent) 48%, transparent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--pedal-accent) 9%, transparent);
+  content: "";
+  pointer-events: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pedal-bay3__surface:hover::before,
+.pedal-bay3__surface:focus-visible::before {
+  border-color: color-mix(in srgb, var(--pedal-accent) 82%, transparent);
+  box-shadow: inset 0 0 30px color-mix(in srgb, var(--pedal-accent) 17%, transparent), 0 0 22px color-mix(in srgb, var(--pedal-accent) 18%, transparent);
+}
+
+.pedal-bay3__surface:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -3px;
+}
+
+.pedal-bay3__surface.is-live::before,
+.pedal-bay3__surface:active::before {
+  border-color: color-mix(in srgb, var(--pedal-accent) 92%, transparent);
+  box-shadow: inset 0 0 34px color-mix(in srgb, var(--pedal-accent) 25%, transparent), 0 0 25px color-mix(in srgb, var(--pedal-accent) 22%, transparent);
+}
+
+.pedal-bay3__surface.is-dragging {
+  cursor: grabbing;
+}
+
+.pedal-cue {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--pedal-accent) 42%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--pedal-accent) 13%, rgba(5, 10, 8, 0.78));
+  color: var(--pedal-accent);
+  opacity: 0.9;
+  pointer-events: none;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.pedal-cue svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.pedal-bay3__surface:hover .pedal-cue,
+.pedal-bay3__surface:focus-visible .pedal-cue {
+  background: color-mix(in srgb, var(--pedal-accent) 28%, rgba(5, 10, 8, 0.78));
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.pedal-bay3__surface.is-live .pedal-cue,
+.pedal-bay3__surface:active .pedal-cue {
+  background: var(--pedal-accent);
+  color: #101410;
+  opacity: 1;
+  transform: translateY(1px) scale(0.96);
+}
+
+@media (max-width: 760px), (max-width: 1024px) and (max-aspect-ratio: 4/5) {
+  .pedal-bay3__surface::before {
+    inset: 4px;
+    box-shadow: inset 0 0 22px color-mix(in srgb, var(--pedal-accent) 10%, transparent);
+  }
+
+  .pedal-cue {
+    top: 9px;
+    right: 9px;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+
+  .pedal-cue svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 920px) and (max-height: 520px) and (orientation: landscape) {
+  .pedal-cue {
+    top: 6px;
+    right: 6px;
+    width: 21px;
+    height: 21px;
+    border-radius: 7px;
+  }
+
+  .pedal-cue svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4179,16 +4296,19 @@ kbd {
     <section class="pedal-dock" id="pedalDock" aria-label="压感踏板控制台">
       <div class="pedal-bay3 pedal-bay3--clutch" data-pedal="clutch">
         <div class="pedal-bay3__surface" id="clutchPad" role="slider" tabindex="0" aria-label="离合踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <span class="pedal-cue" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 3.75 20 11.5l-7 1.6 3.6 6.9-2.4 1.2-3.6-6.9L4.5 19V3.75Z" fill="currentColor"/></svg></span>
         </div>
       </div>
 
       <div class="pedal-bay3 pedal-bay3--brake" data-pedal="brake">
         <div class="pedal-bay3__surface" id="brakePad" role="slider" tabindex="0" aria-label="刹车踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="pedal-cue" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 3.75 20 11.5l-7 1.6 3.6 6.9-2.4 1.2-3.6-6.9L4.5 19V3.75Z" fill="currentColor"/></svg></span>
         </div>
       </div>
 
       <div class="pedal-bay3 pedal-bay3--throttle" data-pedal="throttle">
         <div class="pedal-bay3__surface" id="throttlePad" role="slider" tabindex="0" aria-label="油门踏板踩下深度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="pedal-cue" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 3.75 20 11.5l-7 1.6 3.6 6.9-2.4 1.2-3.6-6.9L4.5 19V3.75Z" fill="currentColor"/></svg></span>
         </div>
       </div>
     </section>
@@ -4283,7 +4403,7 @@ kbd {
           <div><b>保命 · 空格</b><p><kbd>SPACE</kbd> 按住＝踩死离合</p><i>松开回到之前的深度</i></div>
         </div>
       </div>
-      <p class="help-drag">也可以直接按住/拖动 3D 踏板：<b>越靠下踩得越深</b>。右脚油门与中间刹车<b>松手（松指）就自动回弹到 0</b>；左脚离合松手后保持位置。触屏支持多指同时按住踏板；手柄可用 <b>LT 离合 / RT 油门 / LB 刹车</b>（扳机松开也会回弹）。键盘可以点按 <kbd>↑</kbd> 点油；想精确控制油门深度，用鼠标按住右侧 3D 油门、左手 <kbd>A</kbd>/<kbd>D</kbd> 管离合最顺手。</p>
+      <p class="help-drag">下方三个彩色踏板<b>整块都是按钮</b>（右上角的指针图标表示可按区域）：直接按住/拖动，<b>越靠下踩得越深</b>。右边油门与中间刹车<b>松手（松指）就自动回弹到 0</b>；左边离合松手后保持位置。触屏支持多指同时按住踏板；手柄可用 <b>LT 离合 / RT 油门 / LB 刹车</b>（扳机松开也会回弹）。键盘可以点按 <kbd>↑</kbd> 点油；想精确控制油门深度，用鼠标按住右侧 3D 油门、左手 <kbd>A</kbd>/<kbd>D</kbd> 管离合最顺手。</p>
       <div class="help-random">
         <span>每次都不同</span>
         <p>每次换车，排量、缸数、扭矩、怠速、熄火线和<b>半联动区的位置与宽窄</b>都会重新抽取。上一台的经验只能参考，不能照搬。</p>
@@ -9542,6 +9662,7 @@ void main() {
     clutch: '',
     throttle: '',
     brake: '',
+    padLive: { clutch: null, throttle: null, brake: null },
     throttleBarWidth: -1,
     speedBarWidth: -1,
     driving: null
@@ -10404,11 +10525,11 @@ void main() {
       return { key: 'brake-move', mood: 'warm', text: '正在刹车——松开刹车踏板才会继续加速。' };
     }
     if (!sim.started) {
-      if (effThrottle > 0.07) return { key: 'throttle-on', mood: 'live', text: '转速起来了。现在慢慢抬离合（D 或往上拖），油门要一直按住。' };
-      return { key: 'ready', mood: 'calm', text: '先按住 ↑ 给一点油，再慢慢抬离合。松手油门会自动回弹到 0。' };
+      if (effThrottle > 0.07) return { key: 'throttle-on', mood: 'live', text: '转速起来了。现在慢慢抬左下方的离合踏板（D 或往上拖），油门要一直按住。' };
+      return { key: 'ready', mood: 'calm', text: '先按住右下方彩色踏板（或 ↑）给一点油，再慢慢抬起左侧踏板。松开油门会自动回弹到 0。' };
     }
     if (effThrottle < 0.03 && kmh < 0.5 && sim.clutchState === 'disengaged' && sim.rpm < cfg.idleRpm + 120) {
-      return { key: 'throttle-returned', mood: 'calm', text: '油门回弹到 0 了。按住 ↑ 再给一点油，然后慢慢抬离合。' };
+      return { key: 'throttle-returned', mood: 'calm', text: '油门回弹到 0 了。按住右下方的彩色踏板或 ↑ 再给一点油，然后慢慢抬离合。' };
     }
     if (sim.overRevWarning) return { key: 'redline', mood: 'danger', text: '到红线了，松一点油门！' };
     if (sim.running && sim.rpm < cfg.stallRpm + 170) {
@@ -10451,6 +10572,17 @@ void main() {
     if (viewCache.driving !== driving) {
       viewCache.driving = driving;
       ui.app.classList.toggle('is-driving', driving);
+    }
+    const padLive = {
+      clutch: effClutch < 0.992,
+      throttle: throttle > 0.02,
+      brake: brake > 0.02
+    };
+    for (const key of ['clutch', 'throttle', 'brake']) {
+      if (viewCache.padLive[key] !== padLive[key]) {
+        viewCache.padLive[key] = padLive[key];
+        ui[key + 'Pad'].classList.toggle('is-live', padLive[key]);
+      }
     }
     const heatRatioRaw = sim.heatKJ / Math.max(1e-9, cfg.clutchBurnKJ);
     const heat = heatInfo(heatRatioRaw, !!sim.burned);
